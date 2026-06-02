@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Tesla Account Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Tesla Light Theme */
+            --tesla-red: #E82127;
+            --tesla-dark-red: #CC0000;
+            --tesla-blue: #3457D5;
+            --tesla-light-blue: #5C8AFF;
+
+            /* Backgrounds */
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F7F7F7;
+            --bg-tertiary: #FAFAFA;
+            --bg-hover: #F0F0F0;
+
+            /* Text */
+            --text-primary: #171A20;
+            --text-secondary: #5C5E62;
+            --text-muted: #8A8D91;
+
+            /* Borders */
+            --border-light: #E8E8E8;
+            --border-medium: #D1D1D1;
+
+            /* Status Colors */
+            --success: #2ECC71;
+            --warning: #F39C12;
+            --error: #E74C3C;
+            --info: #3498DB;
+
+            /* Effects */
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+            --radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html {
+            font-size: 14px;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #F5F7FA 0%, #E8EBF0 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            position: relative;
+        }
+
+        /* Top accent line */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--tesla-red) 0%, var(--tesla-blue) 50%, var(--tesla-red) 100%);
+            z-index: 9999;
+            box-shadow: 0 2px 10px rgba(232, 33, 39, 0.3);
+        }
+
+        .container {
+            background: var(--bg-primary);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--tesla-red) 0%, var(--tesla-blue) 100%);
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .logo {
+            font-size: 3.5rem;
+            margin-bottom: 0.8rem;
+            color: white;
+            filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.2));
+            animation: pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.95rem;
+            font-weight: 400;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: var(--bg-secondary);
+            border-bottom: 2px solid var(--border-light);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 1.2rem 1.5rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .tab-btn.active {
+            color: var(--tesla-red);
+            background: var(--bg-primary);
+        }
+
+        .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--tesla-red), var(--tesla-blue));
+        }
+
+        .tab-btn i {
+            margin-right: 0.5rem;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            padding: 2.5rem 2rem;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group label .required {
+            color: var(--tesla-red);
+            margin-left: 0.2rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-light);
+            color: var(--text-primary);
+            padding: 0.9rem 1rem;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 400;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--tesla-red);
+            box-shadow: 0 0 0 4px rgba(232, 33, 39, 0.1);
+            background: var(--bg-primary);
+        }
+
+        .form-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-group input:disabled,
+        .form-group select:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Checkbox */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            padding: 1.2rem;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .checkbox-group:hover {
+            border-color: var(--tesla-red);
+            background: var(--bg-hover);
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            margin-right: 0.8rem;
+            cursor: pointer;
+            accent-color: var(--tesla-red);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--tesla-red) 0%, #D91A1F 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(232, 33, 39, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(232, 33, 39, 0.35);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 2px solid var(--border-medium);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-hover);
+            border-color: var(--text-secondary);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn i {
+            margin-right: 0.5rem;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 1rem 1.2rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            display: none;
+            border-left: 4px solid;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert.show {
+            display: flex;
+            align-items: center;
+        }
+
+        .alert i {
+            margin-right: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        .alert-success {
+            background: #D5F5E3;
+            border-color: var(--success);
+            color: #1E8449;
+        }
+
+        .alert-error {
+            background: #FADBD8;
+            border-color: var(--error);
+            color: #C0392B;
+        }
+
+        .alert-info {
+            background: #D6EAF8;
+            border-color: var(--info);
+            color: #21618C;
+        }
+
+        /* Info Box */
+        .info-box {
+            background: linear-gradient(135deg, #FFF5F5 0%, #FFF 100%);
+            border: 2px solid rgba(232, 33, 39, 0.15);
+            border-left: 4px solid var(--tesla-red);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-box-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .info-box-header i {
+            color: var(--tesla-red);
+            font-size: 1.5rem;
+            margin-right: 0.8rem;
+        }
+
+        .info-box-header h3 {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .info-box ul {
+            list-style: none;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.9;
+        }
+
+        .info-box ul li {
+            padding-left: 1.5rem;
+            position: relative;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-box ul li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--tesla-red);
+            font-weight: bold;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            border-top: 2px solid var(--border-light);
+            background: var(--bg-secondary);
+        }
+
+        .footer a {
+            color: var(--tesla-red);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .footer a:hover {
+            color: var(--tesla-dark-red);
+            text-decoration: underline;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            html {
+                font-size: 13px;
+            }
+
+            body {
+                padding: 1rem 0.5rem;
+            }
+
+            .header {
+                padding: 2rem 1rem;
+            }
+
+            .logo {
+                font-size: 2.5rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .tab-content {
+                padding: 1.5rem 1rem;
+            }
+
+            .tabs {
+                overflow-x: auto;
+            }
+
+            .tab-btn {
+                padding: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .btn-group {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                gap: 1.2rem;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-medium);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--tesla-red);
+        }
+
+        /* Select arrow customization */
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235C5E62' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 2.5rem;
+        }
+
+        /* Datalist input styling */
+        input[list] {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235C5E62' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 2.5rem;
+        }
+
+        /* Refresh button hover effect */
+        button[id^="refresh"]:hover {
+            color: var(--tesla-dark-red) !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-bolt"></i>
+            </div>
+            <h1>Account Management System</h1>
+            <p>Enterprise WeChat Account Creation & Management</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('create')">
+                <i class="fas fa-user-plus"></i> 创建账号
+            </button>
+            <button class="tab-btn" onclick="switchTab('update')">
+                <i class="fas fa-user-edit"></i> 更新账号
+            </button>
+            <button class="tab-btn" onclick="switchTab('about')">
+                <i class="fas fa-info-circle"></i> 关于系统
+            </button>
+        </div>
+
+        <!-- Create Account Tab -->
+        <div id="createTab" class="tab-content active">
+            <div id="createAlert" class="alert"></div>
+
+            <div class="info-box">
+                <div class="info-box-header">
+                    <i class="fas fa-lightbulb"></i>
+                    <h3>重要提示</h3>
+                </div>
+                <ul>
+                    <li>所有标有 <span style="color: var(--tesla-red); font-weight: 700;">*</span> 的字段都是必填项</li>
+                    <li>账号创建需要部门管理员审批</li>
+                    <li>您的请求处理完成后会收到通知</li>
+                    <li>员工号在系统中必须唯一</li>
+                </ul>
+            </div>
+
+            <form id="createForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="name">姓名 <span class="required">*</span></label>
+                        <input type="text" id="name" name="name" placeholder="请输入姓名" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="userid">员工号 <span class="required">*</span></label>
+                        <input type="text" id="userid" name="userid" placeholder="请输入员工号" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">邮箱地址 <span class="required">*</span></label>
+                        <input type="email" id="email" name="email" placeholder="example@company.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mobile">手机号码 <span class="required">*</span></label>
+                        <input type="tel" id="mobile" name="mobile" placeholder="+86 138 0000 0000" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">
+                            门店位置 <span class="required">*</span>
+                            <button type="button" id="refreshCreate" style="float: right; background: transparent; border: none; color: var(--tesla-red); cursor: pointer; font-size: 0.85rem; padding: 0;" title="刷新门店列表">
+                                <i class="fas fa-sync-alt"></i> 刷新
+                            </button>
+                        </label>
+                        <input type="text"
+                               id="location"
+                               name="location"
+                               list="locationListCreate"
+                               placeholder="🔍 输入或选择门店位置..."
+                               autocomplete="off"
+                               required>
+                        <datalist id="locationListCreate">
+                            {% for loc in locations %}
+                            <option value="{{ loc }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="is_leader" name="is_leader">
+                        <label for="is_leader">设置为部门负责人</label>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="createBtn">
+                        <i class="fas fa-paper-plane"></i> 提交申请
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Update Account Tab -->
+        <div id="updateTab" class="tab-content">
+            <div id="updateAlert" class="alert"></div>
+
+            <div class="info-box">
+                <div class="info-box-header">
+                    <i class="fas fa-info-circle"></i>
+                    <h3>更新账号信息</h3>
+                </div>
+                <ul>
+                    <li>使用此表单更新现有账号的部门/位置信息</li>
+                    <li>员工号必须在系统中已存在</li>
+                    <li>更改提交后立即生效</li>
+                </ul>
+            </div>
+
+            <form id="updateForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="update_userid">员工号 <span class="required">*</span></label>
+                        <input type="text" id="update_userid" name="userid" placeholder="请输入员工号" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="update_location">
+                            新位置 <span class="required">*</span>
+                            <button type="button" id="refreshUpdate" style="float: right; background: transparent; border: none; color: var(--tesla-red); cursor: pointer; font-size: 0.85rem; padding: 0;" title="刷新门店列表">
+                                <i class="fas fa-sync-alt"></i> 刷新
+                            </button>
+                        </label>
+                        <input type="text"
+                               id="update_location"
+                               name="location"
+                               list="locationListUpdate"
+                               placeholder="🔍 输入或选择新位置..."
+                               autocomplete="off"
+                               required>
+                        <datalist id="locationListUpdate">
+                            {% for loc in locations %}
+                            <option value="{{ loc }}">
+                            {% endfor %}
+                        </datalist>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="update_is_leader" name="is_leader">
+                        <label for="update_is_leader">设置为部门负责人</label>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="reset" class="btn btn-secondary">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="updateBtn">
+                        <i class="fas fa-save"></i> 更新账号
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- About Tab -->
+        <div id="aboutTab" class="tab-content">
+            <div class="info-box">
+                <div class="info-box-header">
+                    <i class="fas fa-rocket"></i>
+                    <h3>系统功能</h3>
+                </div>
+                <ul>
+                    <li>自动化账号创建，包含审批流程</li>
+                    <li>基于部门的用户管理</li>
+                    <li>实时通知系统</li>
+                    <li>全面的审计日志</li>
+                    <li>与企业微信安全集成</li>
+                </ul>
+            </div>
+
+            <div class="info-box" style="margin-top: 1.5rem;">
+                <div class="info-box-header">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>安全与合规</h3>
+                </div>
+                <ul>
+                    <li>所有请求都会被记录和监控</li>
+                    <li>多级审批流程</li>
+                    <li>基于角色的访问控制</li>
+                    <li>数据传输和存储加密</li>
+                </ul>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem; padding: 2.5rem; background: var(--bg-secondary); border-radius: var(--radius); border: 2px solid var(--border-light);">
+                <i class="fas fa-headset" style="font-size: 3.5rem; color: var(--tesla-red); margin-bottom: 1.2rem; display: block;"></i>
+                <h3 style="margin-bottom: 0.8rem; color: var(--text-primary);">需要帮助？</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">联系 IT 支持团队获取协助</p>
+                <a href="/admin" class="btn btn-primary" style="display: inline-block; text-decoration: none;">
+                    <i class="fas fa-user-shield"></i> 管理后台
+                </a>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>&copy; 2024 Tesla Account Management System | Powered by <a href="#">Tesla IT</a></p>
+        </div>
+    </div>
+
+    <script>
+        // 存储所有门店数据
+        let allLocations = [];
+
+        // 加载门店列表
+        async function loadLocations(showMessage = false) {
+            try {
+                const timestamp = new Date().getTime();
+                const res = await fetch(`/api/public/locations?t=${timestamp}`);
+                const data = await res.json();
+
+                if (data.success) {
+                    allLocations = data.data.locations;
+                    updateLocationDatalist();
+
+                    if (showMessage) {
+                        showAlert('createAlert', `✅ 已刷新！共加载 ${allLocations.length} 个门店`, 'success');
+                    }
+
+                    console.log(`门店数据已更新: ${allLocations.length} 个门店`);
+                } else {
+                    console.error('加载门店失败:', data.message);
+                }
+            } catch (error) {
+                console.error('加载门店出错:', error);
+            }
+        }
+
+        // 更新datalist选项
+        function updateLocationDatalist() {
+            const datalists = [
+                document.getElementById('locationListCreate'),
+                document.getElementById('locationListUpdate')
+            ];
+
+            datalists.forEach(datalist => {
+                if (datalist) {
+                    datalist.innerHTML = '';
+                    allLocations.forEach(loc => {
+                        const option = document.createElement('option');
+                        option.value = loc;
+                        datalist.appendChild(option);
+                    });
+                }
+            });
+        }
+
+        // 刷新按钮事件
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始加载
+            loadLocations();
+
+            // 创建表单刷新按钮
+            const refreshCreateBtn = document.getElementById('refreshCreate');
+            if (refreshCreateBtn) {
+                refreshCreateBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    refreshCreateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 刷新中...';
+                    await loadLocations(true);
+                    refreshCreateBtn.innerHTML = '<i class="fas fa-sync-alt"></i> 刷新';
+                });
+            }
+
+            // 更新表单刷新按钮
+            const refreshUpdateBtn = document.getElementById('refreshUpdate');
+            if (refreshUpdateBtn) {
+                refreshUpdateBtn.addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    refreshUpdateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 刷新中...';
+                    await loadLocations(true);
+                    refreshUpdateBtn.innerHTML = '<i class="fas fa-sync-alt"></i> 刷新';
+                });
+            }
+        });
+
+        // Tab switching
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.closest('.tab-btn').classList.add('active');
+
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabName + 'Tab').classList.add('active');
+
+            document.querySelectorAll('.alert').forEach(alert => {
+                alert.classList.remove('show');
+            });
+        }
+
+        // Show alert message
+        function showAlert(elementId, message, type) {
+            const alert = document.getElementById(elementId);
+            alert.className = `alert alert-${type} show`;
+
+            const icon = type === 'success' ? 'check-circle' :
+                        type === 'error' ? 'exclamation-triangle' : 'info-circle';
+
+            alert.innerHTML = `<i class="fas fa-${icon}"></i><span>${message}</span>`;
+
+            setTimeout(() => {
+                alert.classList.remove('show');
+            }, 5000);
+        }
+
+        // Create Account Form Submission
+        document.getElementById('createForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btn = document.getElementById('createBtn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> 提交中...';
+
+            const formData = new FormData(e.target);
+
+            try {
+                const response = await fetch('/create_user', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('createAlert', data.message, 'success');
+                    e.target.reset();
+                } else {
+                    showAlert('createAlert', data.message || '请求失败，请重试', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('createAlert', '网络错误，请检查连接后重试', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        });
+
+        // Update Account Form Submission
+        document.getElementById('updateForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const btn = document.getElementById('updateBtn');
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span> 更新中...';
+
+            const formData = new FormData(e.target);
+
+            try {
+                const response = await fetch('/update_user', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('updateAlert', data.message, 'success');
+                    e.target.reset();
+                } else {
+                    showAlert('updateAlert', data.message || '更新失败，请重试', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showAlert('updateAlert', '网络错误，请检查连接后重试', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        });
+
+        // Form validation enhancement
+        document.querySelectorAll('input[required], select[required]').forEach(field => {
+            field.addEventListener('invalid', (e) => {
+                e.preventDefault();
+                field.style.borderColor = 'var(--tesla-red)';
+                field.style.boxShadow = '0 0 0 4px rgba(232, 33, 39, 0.15)';
+            });
+
+            field.addEventListener('input', () => {
+                field.style.borderColor = '';
+                field.style.boxShadow = '';
+            });
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

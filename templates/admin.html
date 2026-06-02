@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tesla Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --tesla-red: #E82127;
+            --tesla-dark-red: #CC0000;
+            --tesla-blue: #3457D5;
+            --tesla-light-blue: #5C8AFF;
+
+            --bg-primary: #FFFFFF;
+            --bg-secondary: #F7F7F7;
+            --bg-tertiary: #FAFAFA;
+            --bg-hover: #F0F0F0;
+
+            --text-primary: #171A20;
+            --text-secondary: #5C5E62;
+            --text-muted: #8A8D91;
+
+            --border-light: #E8E8E8;
+            --border-medium: #D1D1D1;
+
+            --success: #2ECC71;
+            --warning: #F39C12;
+            --error: #E74C3C;
+            --info: #3498DB;
+
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+            --radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: linear-gradient(135deg, #F5F7FA 0%, #E8EBF0 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Top accent line */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--tesla-red) 0%, var(--tesla-blue) 50%, var(--tesla-red) 100%);
+            z-index: 9999;
+            box-shadow: 0 2px 10px rgba(232, 33, 39, 0.3);
+        }
+
+        /* Login Page */
+        #loginPage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .login-container {
+            background: var(--bg-primary);
+            border: 2px solid var(--border-light);
+            padding: 3rem 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            width: 100%;
+            max-width: 420px;
+            margin: 1rem;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header i {
+            font-size: 3.5rem;
+            color: var(--tesla-red);
+            margin-bottom: 1rem;
+        }
+
+        .login-header h2 {
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.6rem;
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.9rem 1rem;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius);
+            font-size: 1rem;
+            color: var(--text-primary);
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--tesla-red);
+            box-shadow: 0 0 0 4px rgba(232, 33, 39, 0.1);
+            background: var(--bg-primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--tesla-red) 0%, #D91A1F 100%);
+            color: white;
+            box-shadow: 0 4px 16px rgba(232, 33, 39, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(232, 33, 39, 0.35);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .error-message {
+            background: #FADBD8;
+            border: 2px solid rgba(231, 76, 60, 0.3);
+            color: #C0392B;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1rem;
+            display: none;
+            font-size: 0.9rem;
+        }
+
+        /* Admin Page */
+        #adminPage {
+            display: none;
+        }
+
+        .navbar {
+            background: var(--bg-primary);
+            border-bottom: 2px solid var(--border-light);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 4px;
+            z-index: 1000;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .navbar-brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .navbar-brand i {
+            color: var(--tesla-red);
+            font-size: 1.6rem;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .navbar-user span {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .btn-logout {
+            padding: 0.6rem 1.2rem;
+            background: transparent;
+            color: var(--tesla-red);
+            border: 2px solid var(--tesla-red);
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-logout:hover {
+            background: var(--tesla-red);
+            color: white;
+        }
+
+        .main-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            background: var(--bg-primary);
+            padding: 0.5rem;
+            border-radius: var(--radius);
+            border: 2px solid var(--border-light);
+            overflow-x: auto;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab {
+            padding: 0.9rem 1.5rem;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .tab:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--tesla-red) 0%, #D91A1F 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(232, 33, 39, 0.25);
+        }
+
+        .tab i {
+            margin-right: 0.5rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-primary);
+            border: 2px solid var(--border-light);
+            padding: 1.8rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--accent-color);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-title {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .stat-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            background: var(--icon-bg);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card:nth-child(1) { --accent-color: var(--tesla-red); --icon-bg: linear-gradient(135deg, #E82127, #CC0000); }
+        .stat-card:nth-child(2) { --accent-color: var(--success); --icon-bg: linear-gradient(135deg, #2ECC71, #27AE60); }
+        .stat-card:nth-child(3) { --accent-color: var(--warning); --icon-bg: linear-gradient(135deg, #F39C12, #E67E22); }
+        .stat-card:nth-child(4) { --accent-color: var(--info); --icon-bg: linear-gradient(135deg, #3498DB, #2980B9); }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1;
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-primary);
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 2px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary);
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .card-title i {
+            color: var(--tesla-red);
+        }
+
+        .card-body {
+            padding: 2rem;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            height: 350px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius);
+            padding: 1rem;
+            border: 1px solid var(--border-light);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            background: var(--bg-secondary);
+            padding: 1rem 1.2rem;
+            text-align: left;
+            font-weight: 700;
+            color: var(--text-primary);
+            border-bottom: 3px solid var(--tesla-red);
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        table td {
+            padding: 1rem 1.2rem;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        table tr {
+            transition: var(--transition);
+        }
+
+        table tr:hover {
+            background: var(--bg-tertiary);
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-light);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            font-size: 0.9rem;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--tesla-red);
+            box-shadow: 0 0 0 4px rgba(232, 33, 39, 0.1);
+        }
+
+        .btn-filter,
+        .btn-export,
+        .btn-sync {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-filter {
+            background: linear-gradient(135deg, var(--tesla-red), #D91A1F);
+            color: white;
+            box-shadow: 0 4px 12px rgba(232, 33, 39, 0.25);
+        }
+
+        .btn-filter:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(232, 33, 39, 0.35);
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, var(--success), #27AE60);
+            color: white;
+            box-shadow: 0 4px 12px rgba(46, 204, 113, 0.25);
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.35);
+        }
+
+        .btn-sync {
+            background: linear-gradient(135deg, var(--info), #2980B9);
+            color: white;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.25);
+        }
+
+        .btn-sync:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.35);
+        }
+
+        /* Action Buttons */
+        .btn-action {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .btn-approve {
+            background: linear-gradient(135deg, var(--success), #27AE60);
+            color: white;
+        }
+
+        .btn-reject {
+            background: linear-gradient(135deg, var(--tesla-red), #D91A1F);
+            color: white;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .pagination button {
+            padding: 0.7rem 1.2rem;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-medium);
+            border-radius: var(--radius);
+            color: var(--text-primary);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            font-family: inherit;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: var(--tesla-red);
+            border-color: var(--tesla-red);
+            color: white;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .pagination .page-info {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 5rem;
+            right: 2rem;
+            background: var(--bg-primary);
+            border: 2px solid var(--border-light);
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            display: none;
+            align-items: center;
+            gap: 1rem;
+            z-index: 1000;
+            animation: slideInRight 0.3s ease-out;
+            min-width: 300px;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        .toast.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .toast.error {
+            border-left: 4px solid var(--error);
+        }
+
+        .toast.info {
+            border-left: 4px solid var(--info);
+        }
+
+        .toast i {
+            font-size: 1.5rem;
+        }
+
+        .toast.success i {
+            color: var(--success);
+        }
+
+        .toast.error i {
+            color: var(--error);
+        }
+
+        .toast.info i {
+            color: var(--info);
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        .loading i {
+            font-size: 2.5rem;
+            color: var(--tesla-red);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+            color: var(--tesla-red);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-medium);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--tesla-red);
+        }
+
+        /* Select */
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%235C5E62' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            padding-right: 2.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1rem;
+            }
+
+            .navbar {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                flex-direction: column;
+            }
+
+            .tabs {
+                overflow-x: auto;
+            }
+
+            .toast {
+                right: 1rem;
+                left: 1rem;
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage">
+        <div class="login-container">
+            <div class="login-header">
+                <i class="fas fa-shield-alt"></i>
+                <h2>管理后台登录</h2>
+                <p>Tesla Account Management System</p>
+            </div>
+            <div id="loginError" class="error-message"></div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username"><i class="fas fa-user"></i> 用户名</label>
+                    <input type="text" id="username" name="username" placeholder="请输入用户名" required>
+                </div>
+                <div class="form-group">
+                    <label for="password"><i class="fas fa-lock"></i> 密码</label>
+                    <input type="password" id="password" name="password" placeholder="请输入密码" required>
+                </div>
+                <button type="submit" class="btn btn-primary" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> 登录
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Page -->
+    <div id="adminPage">
+        <!-- Navbar -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <i class="fas fa-bolt"></i>
+                <span>Tesla 管理后台</span>
+            </div>
+            <div class="navbar-user">
+                <span><i class="fas fa-user-circle"></i> <span id="currentUser"></span></span>
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> 退出
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Container -->
+        <div class="main-container">
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('overview')">
+                    <i class="fas fa-chart-pie"></i> 总览
+                </button>
+                <button class="tab" onclick="switchTab('approvals')">
+                    <i class="fas fa-clipboard-check"></i> 审批管理
+                </button>
+                <button class="tab" onclick="switchTab('operations')">
+                    <i class="fas fa-history"></i> 操作记录
+                </button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div id="overviewTab" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">总记录数</span>
+                            <div class="stat-icon">
+                                <i class="fas fa-database"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="totalRecords">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">成功记录</span>
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="successCount">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">今日创建</span>
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="todayCreated">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">本周创建</span>
+                            <div class="stat-icon">
+                                <i class="fas fa-calendar-week"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="weekCreated">-</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-map-marker-alt"></i>
+                            门店统计 (Top 10)
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div id="locationChart" class="chart-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approvals Tab -->
+            <div id="approvalsTab" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">待审批</span>
+                            <div class="stat-icon">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="pendingCount">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">已批准</span>
+                            <div class="stat-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="approvedCount">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">已拒绝</span>
+                            <div class="stat-icon">
+                                <i class="fas fa-times-circle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="rejectedCount">-</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">总申请数</span>
+                            <div class="stat-icon">
+                                <i class="fas fa-list"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="totalApprovals">-</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-tasks"></i>
+                            审批请求列表
+                        </h3>
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <select id="approvalStatus" onchange="loadApprovals()" style="padding: 0.6rem 1rem; background: var(--bg-tertiary); border: 2px solid var(--border-light); border-radius: var(--radius); color: var(--text-primary); font-size: 0.9rem; font-family: inherit;">
+                                <option value="pending">⏳ 待审批</option>
+                                <option value="approved">✅ 已批准</option>
+                                <option value="rejected">❌ 已拒绝</option>
+                                <option value="all">📋 全部</option>
+                            </select>
+                            <button class="btn-sync" onclick="refreshApprovals()">
+                                <i class="fas fa-sync-alt"></i> 刷新
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>姓名</th>
+                                        <th>员工号</th>
+                                        <th>邮箱</th>
+                                        <th>手机</th>
+                                        <th>位置</th>
+                                        <th>负责人</th>
+                                        <th>创建时间</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="approvalsTableBody">
+                                    <tr>
+                                        <td colspan="10" class="loading">
+                                            <i class="fas fa-spinner fa-spin"></i><br>
+                                            <span style="margin-top: 1rem; display: block;">加载中...</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Operations Tab -->
+            <div id="operationsTab" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-list-alt"></i>
+                            操作记录
+                        </h3>
+                        <button class="btn-export" onclick="exportRecords()">
+                            <i class="fas fa-file-excel"></i> 导出Excel
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="filters">
+                            <div class="filter-group">
+                                <label>搜索</label>
+                                <input type="text" id="recordSearch" placeholder="员工号或姓名">
+                            </div>
+                            <div class="filter-group">
+                                <label>操作类型</label>
+                                <select id="operationType">
+                                    <option value="">全部</option>
+                                    <option value="create">创建</option>
+                                    <option value="update">更新</option>
+                                </select>
+                            </div>
+                            <div class="filter-group" style="display: flex; align-items: flex-end;">
+                                <button class="btn-filter" onclick="loadRecords(1)">
+                                    <i class="fas fa-search"></i> 搜索
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="table-container">
+                            <table id="recordsTable">
+                                <thead>
+                                    <tr>
+                                        <th>员工号</th>
+                                        <th>姓名</th>
+                                        <th>邮箱</th>
+                                        <th>位置</th>
+                                        <th>操作</th>
+                                        <th>状态</th>
+                                        <th>创建时间</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recordsTableBody">
+                                    <!-- Loaded via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="pagination">
+                            <button onclick="loadRecords(recordCurrentPage - 1)" id="recordPrevBtn">
+                                <i class="fas fa-chevron-left"></i> 上一页
+                            </button>
+                            <span class="page-info">第 <span id="recordCurrentPage">1</span> 页，共 <span id="recordTotalPages">1</span> 页</span>
+                            <button onclick="loadRecords(recordCurrentPage + 1)" id="recordNextBtn">
+                                下一页 <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        let recordCurrentPage = 1;
+        let charts = {};
+
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/check_auth');
+                const data = await response.json();
+                if (data.success && data.data.logged_in) {
+                    showAdminPage(data.data.username);
+                } else {
+                    showLoginPage();
+                }
+            } catch (error) {
+                console.error('Auth check failed:', error);
+                showLoginPage();
+            }
+        }
+
+        function showLoginPage() {
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('adminPage').style.display = 'none';
+        }
+
+        function showAdminPage(username) {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('adminPage').style.display = 'block';
+            document.getElementById('currentUser').textContent = username;
+            loadStatistics();
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const errorDiv = document.getElementById('loginError');
+
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 登录中...';
+            errorDiv.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    showAdminPage(username);
+                } else {
+                    errorDiv.textContent = data.message;
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                errorDiv.textContent = '登录失败，请重试';
+                errorDiv.style.display = 'block';
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> 登录';
+            }
+        });
+
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+                showLoginPage();
+            } catch (error) {
+                console.error('Logout failed:', error);
+            }
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.closest('.tab').classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            if (tabName === 'operations') {
+                loadRecords(1);
+            } else if (tabName === 'approvals') {
+                loadApprovals();
+            }
+        }
+
+        async function loadStatistics() {
+            try {
+                const response = await fetch('/api/statistics');
+                const data = await response.json();
+                if (data.success) {
+                    const stats = data.data;
+                    document.getElementById('totalRecords').textContent = stats.total_records || 0;
+                    document.getElementById('successCount').textContent = stats.success_count || 0;
+                    document.getElementById('todayCreated').textContent = stats.today_created || 0;
+                    document.getElementById('weekCreated').textContent = stats.week_created || 0;
+                    drawLocationChart(stats.location_stats || []);
+                }
+            } catch (error) {
+                console.error('Failed to load statistics:', error);
+            }
+        }
+
+        function drawLocationChart(data) {
+            const chart = echarts.init(document.getElementById('locationChart'));
+            charts.location = chart;
+
+            const option = {
+                backgroundColor: 'transparent',
+                tooltip: {
+                    trigger: 'axis',
+                    axisPointer: { type: 'shadow' }
+                },
+                grid: {
+                    left: '3%',
+                    right: '4%',
+                    bottom: '3%',
+                    containLabel: true
+                },
+                xAxis: {
+                    type: 'value'
+                },
+                yAxis: {
+                    type: 'category',
+                    data: data.map(item => item.location.length > 20 ? item.location.substring(0, 20) + '...' : item.location).reverse()
+                },
+                series: [{
+                    type: 'bar',
+                    data: data.map(item => item.count).reverse(),
+                    itemStyle: {
+                        color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
+                            { offset: 0, color: '#E82127' },
+                            { offset: 1, color: '#3457D5' }
+                        ]),
+                        borderRadius: [0, 8, 8, 0]
+                    },
+                    barWidth: '60%'
+                }]
+            };
+            chart.setOption(option);
+        }
+
+        async function loadRecords(page) {
+            const search = document.getElementById('recordSearch').value;
+            const operationType = document.getElementById('operationType').value;
+
+            try {
+                const params = new URLSearchParams({
+                    page: page,
+                    page_size: 20,
+                    search: search,
+                    operation_type: operationType
+                });
+
+                const response = await fetch(`/api/records?${params}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const { records, total, total_pages } = data.data;
+                    recordCurrentPage = page;
+
+                    const tbody = document.getElementById('recordsTableBody');
+                    if (records.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="empty-state"><i class="fas fa-inbox"></i><br>暂无记录</td></tr>';
+                    } else {
+                        tbody.innerHTML = records.map(record => `
+                            <tr>
+                                <td>${record.userid}</td>
+                                <td>${record.name}</td>
+                                <td>${record.email || '-'}</td>
+                                <td>${record.location || '-'}</td>
+                                <td>${record.operation_type === 'create' ? '创建' : '更新'}</td>
+                                <td><span style="color: ${record.status === 'success' ? 'var(--success)' : 'var(--error)'}; font-weight: 600">${record.status === 'success' ? '✓ 成功' : '✗ 失败'}</span></td>
+                                <td>${new Date(record.created_at).toLocaleString('zh-CN')}</td>
+                            </tr>
+                        `).join('');
+                    }
+
+                    document.getElementById('recordCurrentPage').textContent = page;
+                    document.getElementById('recordTotalPages').textContent = total_pages;
+                    document.getElementById('recordPrevBtn').disabled = page <= 1;
+                    document.getElementById('recordNextBtn').disabled = page >= total_pages;
+                }
+            } catch (error) {
+                console.error('Failed to load records:', error);
+            }
+        }
+
+        function exportRecords() {
+            const search = document.getElementById('recordSearch').value;
+            const operationType = document.getElementById('operationType').value;
+            const params = new URLSearchParams({ search, operation_type: operationType });
+            window.location.href = `/api/export_records?${params}`;
+        }
+
+        async function loadApprovals() {
+            const status = document.getElementById('approvalStatus').value;
+
+            try {
+                const response = await fetch(`/api/approval_requests?status=${status}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    const { requests, statistics } = data.data;
+
+                    document.getElementById('pendingCount').textContent = statistics.pending_count || 0;
+                    document.getElementById('approvedCount').textContent = statistics.approved_count || 0;
+                    document.getElementById('rejectedCount').textContent = statistics.rejected_count || 0;
+                    document.getElementById('totalApprovals').textContent = statistics.total_count || 0;
+
+                    const tbody = document.getElementById('approvalsTableBody');
+                    if (requests.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><i class="fas fa-inbox"></i><br>暂无审批请求</td></tr>';
+                    } else {
+                        tbody.innerHTML = requests.map(req => `
+                            <tr>
+                                <td>${req.id}</td>
+                                <td>${req.name}</td>
+                                <td>${req.userid}</td>
+                                <td>${req.email || '-'}</td>
+                                <td>${req.mobile || '-'}</td>
+                                <td title="${req.location}">${req.location.length > 25 ? req.location.substring(0, 25) + '...' : req.location}</td>
+                                <td>${req.is_leader ? '<span style="color:var(--success); font-weight:600">✓ 是</span>' : '<span style="color:var(--text-muted)">否</span>'}</td>
+                                <td>${new Date(req.created_at).toLocaleString('zh-CN', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</td>
+                                <td>${getStatusBadge(req.approval_status)}</td>
+                                <td>${getActionButtons(req)}</td>
+                            </tr>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Failed to load approvals:', error);
+                showToast('加载失败，请重试', 'error');
+            }
+        }
+
+        function refreshApprovals() {
+            loadApprovals();
+            showToast('已刷新', 'success');
+        }
+
+        function getStatusBadge(status) {
+            const badges = {
+                'pending': '<span style="color:var(--warning); font-weight:600">⏳ 待审批</span>',
+                'approved': '<span style="color:var(--success); font-weight:600">✅ 已批准</span>',
+                'rejected': '<span style="color:var(--error); font-weight:600">❌ 已拒绝</span>'
+            };
+            return badges[status] || status;
+        }
+
+        function getActionButtons(req) {
+            if (req.approval_status === 'pending') {
+                return `
+                    <div style="display:flex;gap:0.5rem;">
+                        <button class="btn-action btn-approve" onclick="approveRequest(${req.id}, '${req.name}', '${req.userid}')">
+                            <i class="fas fa-check"></i> 批准
+                        </button>
+                        <button class="btn-action btn-reject" onclick="rejectRequest(${req.id}, '${req.name}', '${req.userid}')">
+                            <i class="fas fa-times"></i> 拒绝
+                        </button>
+                    </div>
+                `;
+            }
+            return `<span style="color:var(--text-muted); font-size: 0.85rem">${req.approval_status === 'approved' ? '已批准' : '已拒绝'}</span>`;
+        }
+
+        async function approveRequest(id, name, userid) {
+            const note = prompt(`批准账号创建\n\n姓名: ${name}\n员工号: ${userid}\n\n备注（可选）：`, '批准');
+            if (note === null) return;
+
+            if (!confirm(`确认批准？\n\n姓名: ${name} (${userid})\n备注: ${note}`)) return;
+
+            try {
+                const response = await fetch(`/api/approval_requests/${id}/approve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ note: note || '批准' })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showToast('✅ 批准成功', 'success');
+                    loadApprovals();
+                } else {
+                    showToast(`❌ 失败: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Approval failed:', error);
+                showToast('❌ 操作失败', 'error');
+            }
+        }
+
+        async function rejectRequest(id, name, userid) {
+            const note = prompt(`拒绝账号创建\n\n姓名: ${name}\n员工号: ${userid}\n\n拒绝原因（必填）：`);
+            if (!note || note.trim() === '') {
+                alert('请输入拒绝原因');
+                return;
+            }
+
+            if (!confirm(`确认拒绝？\n\n姓名: ${name} (${userid})\n原因: ${note}`)) return;
+
+            try {
+                const response = await fetch(`/api/approval_requests/${id}/reject`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ note })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    showToast('✅ 已拒绝', 'success');
+                    loadApprovals();
+                } else {
+                    showToast(`❌ 失败: ${data.message}`, 'error');
+                }
+            } catch (error) {
+                console.error('Rejection failed:', error);
+                showToast('❌ 操作失败', 'error');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+
+            toast.className = 'toast show ' + type;
+            toastMessage.textContent = message;
+
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        window.addEventListener('resize', () => {
+            Object.values(charts).forEach(chart => chart && chart.resize());
+        });
+
+        checkAuth();
+    </script>
+</body>
+</html>

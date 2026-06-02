@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# 环境变量（敏感信息）
+.env
+
+# 日志文件
+logs/*.log
+logs/*.db
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# macOS
+.DS_Store
+._*
+
+# Excel临时文件
+~$*.xlsx
+~$*.xls
+
+# SSL证书
+ssl/*.pem
+ssl/*.key
+ssl/*.crt
+
+# Gunicorn
+*.pid
+
+# 数据库
+*.db
+*.sqlite
+*.sqlite3
+
+# 备份文件
+*.backup
+*.bak
+
+# 临时文件
+tmp/
+temp/
+*.tmp
